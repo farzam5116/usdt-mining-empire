@@ -1,0 +1,12 @@
+{
+  "name": "usdt-mining-empire",
+  "version": "1.0.0",
+  "description": "USDT Mining Empire Telegram Bot",
+  "main": "bot.js",
+  "scripts": {
+    "start": "node bot.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
