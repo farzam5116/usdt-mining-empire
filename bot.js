@@ -1,83 +1,93 @@
-const express = require("express");
+const TelegramBot = require('node-telegram-bot-api');
+const express = require('express');
 
-const app = express();
-app.use(express.json());
-
-const PORT = process.env.PORT || 3000;
 const TOKEN = process.env.BOT_TOKEN;
-const GAME_URL = "https://farzam5116.github.io/usdt-mining-empire/";
+const GAME_URL = 'https://farzam5116.github.io/usdt-mining-empire/';
 
-app.get("/", (req, res) => {
-  res.send("USDT Mining Empire Bot is running!");
+if (!TOKEN) {
+  console.error('ERROR: BOT_TOKEN is missing!');
+  process.exit(1);
+}
+
+// Web server for Render
+const app = express();
+
+app.get('/', (req, res) => {
+  res.send('USDT Mining Empire Bot is running!');
 });
 
-async function telegram(method, data = {}) {
-  const response = await fetch(
-    `https://api.telegram.org/bot${TOKEN}/${method}`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data)
-    }
-  );
+app.get('/health', (req, res) => {
+  res.json({ status: 'ok' });
+});
 
-  return response.json();
-}
-
-async function startBot() {
-  let offset = 0;
-
-  console.log("USDT Mining Empire Bot started");
-
-  while (true) {
-    try {
-      const result = await telegram("getUpdates", {
-        offset,
-        timeout: 30
-      });
-
-      if (!result.ok) {
-        await new Promise(resolve => setTimeout(resolve, 5000));
-        continue;
-      }
-
-      for (const update of result.result) {
-        offset = update.update_id + 1;
-
-        const message = update.message;
-        if (!message || !message.text) continue;
-
-        if (message.text.startsWith("/start")) {
-          await telegram("sendMessage", {
-            chat_id: message.chat.id,
-            text:
-              "Welcome to USDT Mining Empire!\n\n" +
-              "Your virtual mining adventure starts here.\n\n" +
-              "Tap below to play:",
-            reply_markup: {
-              inline_keyboard: [[
-                {
-                  text: "🎮 PLAY GAME",
-                  url: GAME_URL
-                }
-              ]]
-            }
-          });
-        }
-      }
-    } catch (error) {
-      console.log("Bot connection error:", error.message);
-      await new Promise(resolve => setTimeout(resolve, 5000));
-    }
-  }
-}
+const PORT = process.env.PORT || 10000;
 
 app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+  console.log(`Web server running on port ${PORT}`);
+});
 
-  if (TOKEN) {
-    startBot();
-  } else {
-    console.log("BOT_TOKEN is not configured");
+// Telegram bot
+const bot = new TelegramBot(TOKEN, {
+  polling: true
+});
+
+console.log('USDT Mining Empire Bot started!');
+
+bot.onText(/^\/start(?:@\w+)?(?:\s|$)/, async (msg) => {
+  const chatId = msg.chat.id;
+  const firstName = msg.from.first_name || 'Player';
+
+  try {
+    await bot.sendMessage(
+      chatId,
+      `Welcome ${firstName} to USDT Mining Empire! 🚀\n\nYour virtual mining adventure starts here.\n\nOpen the game using the button below.`,
+      {
+        reply_markup: {
+          inline_keyboard: [
+            [
+              {
+                text: '🎮 PLAY GAME',
+                web_app: {
+                  url: GAME_URL
+                }
+              }
+            ],
+            [
+              {
+                text: 'ℹ️ HELP',
+                callback_data: 'help'
+              }
+            ]
+          ]
+        }
+      }
+    );
+
+    console.log(`Start command received from ${chatId}`);
+  } catch (error) {
+    console.error('Start command error:', error.message);
   }
+});
+
+bot.on('callback_query', async (query) => {
+  try {
+    if (query.data === 'help') {
+      await bot.answerCallbackQuery(query.id);
+
+      await bot.sendMessage(
+        query.message.chat.id,
+        'How to play:\n\n1. Open Play Game.\n2. Collect virtual coins.\n3. Upgrade your virtual miners.\n4. Check VIP membership.'
+      );
+    }
+  } catch (error) {
+    console.error('Button error:', error.message);
+  }
+});
+
+bot.on('polling_error', (error) => {
+  console.error('Telegram polling error:', error.message);
+});
+
+bot.on('error', (error) => {
+  console.error('Bot error:', error.message);
 });
