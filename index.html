@@ -1,64 +1,277 @@
-<!doctype html>
-<html lang="en">
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#071426">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>USDT Mining Empire</title>
 <style>
-:root{--bg:#071426;--panel:#10233b;--panel2:#142c49;--gold:#f3bd55;--text:#eef5ff;--muted:#91a6bf;--line:#24415f;--green:#42d39a}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0%,#17375a 0,transparent 35%),var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
-.wrap{max-width:980px;margin:auto;padding:20px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}.brand{font-weight:900;letter-spacing:.5px;font-size:20px}.brand span{color:var(--gold)}.pill{border:1px solid #6b542d;color:var(--gold);padding:7px 11px;border-radius:20px;font-size:12px}
-.hero{background:linear-gradient(120deg,#142f4d,#0c1d32);border:1px solid var(--line);border-radius:22px;padding:22px;margin-bottom:16px}.eyebrow{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:1.5px}.hero h1{font-size:30px;margin:8px 0}.muted{color:var(--muted)}.balance{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-top:18px}.amount{font-size:32px;font-weight:900}.amount small{font-size:13px;color:var(--muted);font-weight:600}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:17px}.card h3{margin:0 0 7px;font-size:15px}.stat{font-size:22px;font-weight:850}.label{font-size:12px;color:var(--muted)}
-.section{display:flex;justify-content:space-between;align-items:center;margin:24px 2px 12px}.section h2{font-size:18px;margin:0}
-.miner{display:flex;align-items:center;gap:13px}.machine{width:48px;height:48px;border-radius:14px;background:#1b3b5e;display:grid;place-items:center;font-size:24px}.minerinfo{flex:1}.minerinfo strong{display:block}.price{color:var(--gold);font-weight:800}
-button{border:0;border-radius:12px;padding:11px 14px;background:var(--gold);color:#18202a;font-weight:850;cursor:pointer}button.secondary{background:#203c5a;color:var(--text);border:1px solid var(--line)}button:disabled{opacity:.45;cursor:not-allowed}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.notice{margin-top:16px;padding:13px 15px;border-radius:14px;background:#182b40;border:1px solid var(--line);color:#b9c9dc;font-size:12px;line-height:1.55}
-nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}nav button{flex:1;min-width:100px}
-footer{text-align:center;color:var(--muted);font-size:11px;padding:25px 0}
-@media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.hero{padding:30px}.hero h1{font-size:38px}}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:#061326;color:#fff;font-family:Tahoma,Arial,sans-serif}
+.container{max-width:850px;margin:auto}
+header,.card{background:#102744;border:1px solid #24476c;border-radius:17px;padding:18px;margin-bottom:15px}
+header{text-align:center}
+h1{color:#ffad32;margin:8px}
+.subtitle,.small{color:#a9c5e5}
+button{background:#ff9f24;color:#071426;border:0;padding:12px 17px;border-radius:10px;font-weight:bold;cursor:pointer;margin:4px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.secondary{background:#24476c;color:white}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:#081b32;padding:15px;border-radius:12px;text-align:center}
+.number{font-size:23px;color:#ffad32;margin-top:8px}
+.rig{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid #24476c}
+.rig:last-child{border:0}
+#message{min-height:22px;color:#ffbd55}
+.lang{margin:3px}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="top"><div class="brand">USDT <span>MINING EMPIRE</span></div><div class="pill">BSC GAME 路 PREVIEW</div></header>
-  <section class="hero">
-    <div class="eyebrow">BUILD YOUR DIGITAL EMPIRE</div>
-    <h1>Welcome, Miner</h1>
-    <div class="muted">Upgrade virtual mining rigs, grow your empire and complete daily missions.</div>
-    <div class="balance"><div><div class="label">GAME BALANCE 路 VIRTUAL</div><div class="amount"><span id="balance">100.00</span> <small>GAME COINS</small></div></div><div class="pill">LEVEL <span id="level">1</span></div></div>
-    <div class="actions"><button id="collect">Collect production</button><button class="secondary" id="daily">Daily bonus</button></div>
-  </section>
-  <div class="grid">
-    <div class="card"><div class="label">ACTIVE MINERS</div><div class="stat" id="miners">0</div></div>
-    <div class="card"><div class="label">HOURLY GAME OUTPUT</div><div class="stat" id="rate">0.00</div></div>
-    <div class="card"><div class="label">TOTAL COLLECTED</div><div class="stat" id="collected">0.00</div></div>
-    <div class="card"><div class="label">VIP MEMBERSHIP</div><div class="stat" style="color:var(--gold)">FREE</div></div>
-  </div>
-  <nav><button class="secondary" onclick="showTab('miners')">My Miners</button><button class="secondary" onclick="showTab('vip')">VIP Membership</button><button class="secondary" onclick="showTab('wallet')">Wallet</button></nav>
-  <section id="minersTab">
-    <div class="section"><h2>Mining rigs</h2><span class="label">Purchase with game coins</span></div>
-    <div class="grid">
-      <div class="card"><div class="miner"><div class="machine">鉀忥笍</div><div class="minerinfo"><strong>Starter Rig</strong><div class="label">Output: 0.20 game coins/hour</div></div></div><div class="section"><span class="price">50 coins</span><button onclick="buy(50,.2)">Buy</button></div></div>
-      <div class="card"><div class="miner"><div class="machine">鈿欙笍</div><div class="minerinfo"><strong>Pro Rig</strong><div class="label">Output: 0.80 game coins/hour</div></div></div><div class="section"><span class="price">180 coins</span><button onclick="buy(180,.8)">Buy</button></div></div>
-      <div class="card"><div class="miner"><div class="machine">馃彮</div><div class="minerinfo"><strong>Industrial Rig</strong><div class="label">Output: 3.00 game coins/hour</div></div></div><div class="section"><span class="price">600 coins</span><button onclick="buy(600,3)">Buy</button></div></div>
-      <div class="card"><div class="miner"><div class="machine">馃殌</div><div class="minerinfo"><strong>Empire Rig</strong><div class="label">Output: 12 game coins/hour</div></div></div><div class="section"><span class="price">2,000 coins</span><button onclick="buy(2000,12)">Buy</button></div></div>
-    </div>
-  </section>
-  <section id="vipTab" hidden><div class="section"><h2>VIP Membership</h2></div><div class="card"><h3>VIP 路 $10 / month (planned)</h3><p class="muted">Premium statistics, extra game missions and cosmetic upgrades. Payment is not connected in this preview.</p><button disabled>Coming soon</button></div></section>
-  <section id="walletTab" hidden><div class="section"><h2>Wallet</h2></div><div class="card"><h3>Demo wallet only</h3><p class="muted">This preview uses game coins. No real USDT is deposited, generated or withdrawable. Real payments require a secure backend, verified revenue and audited payout controls.</p><button disabled>Withdraw unavailable</button></div></section>
-  <div class="notice"><strong>Preview notice:</strong> This is a front-end game prototype. Game coins are fictional points, not USDT or a cryptocurrency. No blockchain transaction, mining, investment, deposit or withdrawal is performed. Progress is stored only in this browser.</div>
-  <footer>USDT Mining Empire 路 Prototype v0.1</footer>
+<div class="container">
+
+<header>
+<h1>USDT MINING EMPIRE</h1>
+<p class="subtitle" id="subtitle">امپراتوری استخراج دیجیتال</p>
+<button class="lang" onclick="setLang('fa')">فارسی</button>
+<button class="lang secondary" onclick="setLang('en')">English</button>
+</header>
+
+<div class="card">
+<h2 id="welcome">خوش آمدی، ماینر!</h2>
+<p id="description">دستگاه‌های مجازی بخر، امپراتوری خود را بساز و مأموریت‌های روزانه را انجام بده.</p>
 </div>
+
+<div class="card">
+<h3 id="balanceTitle">موجودی بازی</h3>
+<div class="number" id="balance">110.00 GAME COINS</div>
+<p class="small" id="level">سطح ۱</p>
+</div>
+
+<div class="card">
+<div class="stats">
+<div class="stat">
+<div id="minersTitle">دستگاه‌های فعال</div>
+<div class="number" id="miners">0</div>
+</div>
+<div class="stat">
+<div id="outputTitle">تولید ساعتی</div>
+<div class="number" id="output">0.00</div>
+</div>
+<div class="stat">
+<div id="collectedTitle">مجموع جمع‌آوری</div>
+<div class="number" id="collected">0.00</div>
+</div>
+<div class="stat">
+<div>VIP</div>
+<div class="number">FREE</div>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h2 id="miningTitle">استخراج و جمع‌آوری</h2>
+<button onclick="collect()" id="collectBtn">جمع‌آوری درآمد</button>
+<button onclick="daily()" id="dailyBtn">پاداش روزانه</button>
+<p id="message"></p>
+</div>
+
+<div class="card">
+<h2 id="rigTitle">دستگاه‌های استخراج</h2>
+<div id="rigs"></div>
+</div>
+
+<div class="card">
+<h2 id="vipTitle">اشتراک VIP</h2>
+<p id="vipText">امکانات ویژه برای اعضای VIP</p>
+<div class="number">$10 / ماه</div>
+<p class="small" id="vipNote">پرداخت واقعی هنوز فعال نیست.</p>
+</div>
+
+<div class="card">
+<h2 id="walletTitle">کیف پول</h2>
+<p id="walletText">موجودی این نسخه فقط امتیاز مجازی بازی است.</p>
+<p class="small">USDT: 0.00</p>
+</div>
+
+<p class="small" style="text-align:center" id="footer">
+نسخه نمایشی بازی — بدون استخراج واقعی یا پرداخت USDT
+</p>
+</div>
+
 <script>
-let balance=100, miners=0, rate=0, collected=0, last=Date.now(), dailyUsed=false;
-function render(){document.getElementById('balance').textContent=balance.toFixed(2);document.getElementById('miners').textContent=miners;document.getElementById('rate').textContent=rate.toFixed(2);document.getElementById('collected').textContent=collected.toFixed(2);document.getElementById('level').textContent=1+Math.floor(collected/100)}
-function accrue(){let now=Date.now();let earned=(now-last)/3600000*rate;balance+=earned;collected+=earned;last=now;render()}
-function buy(cost,output){accrue();if(balance<cost){alert('Not enough game coins yet. Collect production first.');return}balance-=cost;miners++;rate+=output;render()}
-document.getElementById('collect').onclick=()=>{accrue();alert('Production collected as virtual game coins.')};
-document.getElementById('daily').onclick=()=>{if(dailyUsed){alert('Daily bonus already claimed in this session.');return}balance+=10;dailyUsed=true;render();alert('10 virtual game coins added.')};
-function showTab(tab){['miners','vip','wallet'].forEach(x=>document.getElementById(x+'Tab').hidden=x!==tab)}
-render();setInterval(accrue,5000);
+const translations={
+fa:{
+subtitle:"امپراتوری استخراج دیجیتال",
+welcome:"خوش آمدی، ماینر!",
+description:"دستگاه‌های مجازی بخر، امپراتوری خود را بساز و مأموریت‌های روزانه را انجام بده.",
+balanceTitle:"موجودی بازی",
+level:"سطح",
+minersTitle:"دستگاه‌های فعال",
+outputTitle:"تولید ساعتی",
+collectedTitle:"مجموع جمع‌آوری",
+miningTitle:"استخراج و جمع‌آوری",
+collectBtn:"جمع‌آوری درآمد",
+dailyBtn:"پاداش روزانه",
+rigTitle:"دستگاه‌های استخراج",
+vipTitle:"اشتراک VIP",
+vipText:"امکانات ویژه برای اعضای VIP",
+vipNote:"پرداخت واقعی هنوز فعال نیست.",
+walletTitle:"کیف پول",
+walletText:"موجودی این نسخه فقط امتیاز مجازی بازی است.",
+footer:"نسخه نمایشی بازی — بدون استخراج واقعی یا پرداخت USDT",
+buy:"خرید",
+owned:"خریداری شده",
+need:"امتیاز کافی نداری!",
+collected:"امتیاز تولیدشده جمع‌آوری شد.",
+dailyDone:"پاداش امروز قبلاً دریافت شده است.",
+dailySuccess:"پاداش روزانه ۱۰ امتیاز دریافت کردی!",
+wait:"هنوز امتیازی تولید نشده است.",
+perHour:"امتیاز در ساعت",
+coins:"امتیاز",
+rigs:[
+["شروع‌کننده","دستگاه پایه",50,0.2],
+["حرفه‌ای","دستگاه پیشرفته",180,0.8],
+["صنعتی","دستگاه صنعتی",600,3],
+["امپراتوری","دستگاه قدرتمند",2000,12]
+]
+},
+en:{
+subtitle:"Build Your Digital Empire",
+welcome:"Welcome, Miner!",
+description:"Buy virtual rigs, build your empire and complete daily missions.",
+balanceTitle:"Game Balance",
+level:"Level",
+minersTitle:"Active Miners",
+outputTitle:"Hourly Output",
+collectedTitle:"Total Collected",
+miningTitle:"Mining & Collection",
+collectBtn:"Collect Production",
+dailyBtn:"Daily Bonus",
+rigTitle:"Mining Rigs",
+vipTitle:"VIP Membership",
+vipText:"Exclusive features for VIP members",
+vipNote:"Real payments are not active yet.",
+walletTitle:"Wallet",
+walletText:"This version contains virtual game points only.",
+footer:"Game prototype — No real mining or USDT payments",
+buy:"Buy",
+owned:"Owned",
+need:"Not enough coins!",
+collected:"Produced points collected.",
+dailyDone:"Today's bonus has already been claimed.",
+dailySuccess:"You received 10 daily bonus points!",
+wait:"No points produced yet.",
+perHour:"coins per hour",
+coins:"coins",
+rigs:[
+["Starter","Basic rig",50,0.2],
+["Pro","Advanced rig",180,0.8],
+["Industrial","Industrial rig",600,3],
+["Empire","Powerful rig",2000,12]
+]
+}
+};
+
+let lang="fa";
+let balance=110;
+let collected=0;
+let miners=[0,0,0,0];
+let lastCollect=Date.now();
+let lastDaily="";
+const outputRates=[0.2,0.8,3,12];
+const prices=[50,180,600,2000];
+
+function totalOutput(){
+return miners.reduce((sum,n,i)=>sum+n*outputRates[i],0);
+}
+
+function produced(){
+return totalOutput()*(Date.now()-lastCollect)/3600000;
+}
+
+function render(){
+document.documentElement.lang=lang;
+document.documentElement.dir=lang==="fa"?"rtl":"ltr";
+const t=translations[lang];
+
+["subtitle","welcome","description","balanceTitle","minersTitle","outputTitle","collectedTitle","miningTitle","collectBtn","dailyBtn","rigTitle","vipTitle","vipText","vipNote","walletTitle","walletText","footer"].forEach(id=>{
+document.getElementById(id).textContent=t[id];
+});
+
+document.getElementById("balance").textContent=balance.toFixed(2)+" GAME COINS";
+document.getElementById("miners").textContent=miners.reduce((a,b)=>a+b,0);
+document.getElementById("output").textContent=totalOutput().toFixed(2);
+document.getElementById("collected").textContent=collected.toFixed(2);
+document.getElementById("level").textContent=t.level+" "+(1+Math.floor(collected/500));
+
+const area=document.getElementById("rigs");
+area.innerHTML="";
+t.rigs.forEach((rig,i)=>{
+const div=document.createElement("div");
+div.className="rig";
+const info=document.createElement("div");
+info.innerHTML="<strong>"+rig[0]+"</strong><br><span class='small'>"+rig[1]+" · "+rig[3]+" "+t.perHour+"</span><br><span class='small'>"+t.owned+": "+miners[i]+"</span>";
+const btn=document.createElement("button");
+btn.textContent=t.buy+" · "+prices[i]+" "+t.coins;
+btn.onclick=()=>buy(i);
+div.appendChild(info);
+div.appendChild(btn);
+area.appendChild(div);
+});
+}
+
+function buy(i){
+if(balance<prices[i]){
+say(translations[lang].need);
+return;
+}
+balance-=prices[i];
+miners[i]++;
+say(translations[lang].owned);
+render();
+}
+
+function collect(){
+const amount=produced();
+if(amount<=0){
+say(translations[lang].wait);
+return;
+}
+balance+=amount;
+collected+=amount;
+lastCollect=Date.now();
+say(translations[lang].collected);
+render();
+}
+
+function daily(){
+const today=new Date().toISOString().slice(0,10);
+if(lastDaily===today){
+say(translations[lang].dailyDone);
+return;
+}
+balance+=10;
+lastDaily=today;
+say(translations[lang].dailySuccess);
+render();
+}
+
+function say(message){
+document.getElementById("message").textContent=message;
+}
+
+function setLang(value){
+lang=value;
+localStorage.setItem("empire_language",lang);
+render();
+}
+
+const savedLang=localStorage.getItem("empire_language");
+if(savedLang==="fa"||savedLang==="en")lang=savedLang;
+
+render();
+setInterval(()=>{
+document.getElementById("output").textContent=totalOutput().toFixed(2);
+},1000);
 </script>
-</body></html>
+</body>
+</html>
