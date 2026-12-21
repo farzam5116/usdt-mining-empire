@@ -3,305 +3,344 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>USDT Mining Empire</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:16px;background:#061326;color:#fff;font-family:Tahoma,Arial,sans-serif}
-.container{max-width:850px;margin:auto}
-header,.card{background:#102744;border:1px solid #24476c;border-radius:17px;padding:18px;margin-bottom:15px}
+body{margin:0;padding:16px;background:#061326;color:white;font-family:Tahoma,Arial}
+main{max-width:850px;margin:auto}
+header,.card{background:#102744;border:1px solid #24476c;border-radius:16px;padding:18px;margin-bottom:15px}
 header{text-align:center}
-h1{color:#ffad32;margin:8px}
-.subtitle,.small{color:#a9c5e5}
-button{background:#ff9f24;color:#071426;border:0;padding:12px 17px;border-radius:10px;font-weight:bold;cursor:pointer;margin:4px}
-button:disabled{opacity:.5}
+h1{color:#ffad32}
+button{border:0;border-radius:9px;padding:12px 17px;margin:4px;background:#ff9f24;color:#071426;font-weight:bold;cursor:pointer}
+input{display:block;width:100%;padding:13px;margin:10px 0;border-radius:8px;border:1px solid #456080;background:#081b32;color:white}
 .secondary{background:#24476c;color:white}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.stat{background:#081b32;padding:15px;border-radius:12px;text-align:center}
-.number{font-size:23px;color:#ffad32;margin-top:8px}
-.rig{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid #24476c}
-.rig:last-child{border:0}
-#message{min-height:22px;color:#ffbd55}
-.status{color:#75dca3;font-size:12px}
+.stat{background:#081b32;padding:15px;border-radius:10px;text-align:center}
+.number{color:#ffad32;font-size:23px;margin-top:8px}
+.small{color:#a9c5e5;font-size:13px}
+.rig{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid #24476c;padding:12px 0}
+#message{color:#ffbd55;min-height:20px}
+.hidden{display:none}
 </style>
 </head>
 <body>
-<div class="container">
+<main>
 
 <header>
 <h1>USDT MINING EMPIRE</h1>
-<p class="subtitle" id="subtitle"></p>
+<p id="subtitle">امپراتوری استخراج دیجیتال</p>
 <button onclick="setLang('fa')">فارسی</button>
 <button class="secondary" onclick="setLang('en')">English</button>
-<p class="status" id="saveStatus">● Saved</p>
 </header>
 
+<section class="card" id="auth">
+<h2 id="authTitle">ورود یا ثبت‌نام</h2>
+<input id="username" placeholder="نام کاربری">
+<input id="email" type="email" placeholder="ایمیل">
+<input id="password" type="password" placeholder="رمز عبور">
+<button onclick="signup()" id="signupBtn">ثبت‌نام</button>
+<button class="secondary" onclick="login()" id="loginBtn">ورود</button>
+<p class="small" id="authInfo">برای ثبت‌نام از ایمیل معتبر استفاده کن.</p>
+</section>
+
+<section id="game" class="hidden">
+
 <div class="card">
-<h2 id="welcome"></h2>
-<p id="description"></p>
+<h2 id="welcome">خوش آمدی</h2>
+<p id="userInfo" class="small"></p>
+<button class="secondary" onclick="logout()" id="logoutBtn">خروج</button>
 </div>
 
 <div class="card">
-<h3 id="balanceTitle"></h3>
-<div class="number" id="balance"></div>
-<p class="small" id="level"></p>
-</div>
-
-<div class="card">
+<h3 id="balanceTitle">موجودی بازی</h3>
+<div class="number" id="balance">0</div>
 <div class="stats">
 <div class="stat">
-<div id="minersTitle"></div>
+<span id="minersTitle">دستگاه‌ها</span>
 <div class="number" id="miners">0</div>
 </div>
 <div class="stat">
-<div id="outputTitle"></div>
-<div class="number" id="output">0.00</div>
+<span id="outputTitle">تولید ساعتی</span>
+<div class="number" id="output">0</div>
 </div>
 <div class="stat">
-<div id="collectedTitle"></div>
-<div class="number" id="collected">0.00</div>
+<span id="collectedTitle">جمع‌آوری‌شده</span>
+<div class="number" id="collected">0</div>
 </div>
 <div class="stat">
-<div id="pendingTitle"></div>
-<div class="number" id="pending">0.00</div>
+<span id="pendingTitle">در انتظار</span>
+<div class="number" id="pending">0</div>
 </div>
 </div>
 </div>
 
 <div class="card">
-<h2 id="miningTitle"></h2>
-<button onclick="collect()" id="collectBtn"></button>
-<button onclick="daily()" id="dailyBtn"></button>
+<h2 id="miningTitle">استخراج</h2>
+<button onclick="collect()" id="collectBtn">جمع‌آوری</button>
+<button onclick="daily()" id="dailyBtn">پاداش روزانه</button>
 <p id="message"></p>
 </div>
 
 <div class="card">
-<h2 id="rigTitle"></h2>
+<h2 id="rigTitle">دستگاه‌ها</h2>
 <div id="rigs"></div>
 </div>
 
 <div class="card">
-<h2 id="vipTitle"></h2>
-<p id="vipText"></p>
-<div class="number">$10 / month</div>
-<p class="small" id="vipNote"></p>
+<h2 id="refTitle">دعوت دوستان</h2>
+<p id="refInfo" class="small">لینک اختصاصی دعوت تو:</p>
+<input id="refLink" readonly>
+<button onclick="copyReferral()" id="copyBtn">کپی لینک</button>
+</div>
+
+<div class="card hidden" id="admin">
+<h2>ADMIN PANEL</h2>
+<p>فهرست کاربران</p>
+<div id="users"></div>
 </div>
 
 <div class="card">
-<h2 id="walletTitle"></h2>
-<p id="walletText"></p>
+<h3 id="vipTitle">اشتراک VIP</h3>
+<p id="vipText">اشتراک ماهانه ۱۰ دلار</p>
+<p class="small" id="vipInfo">پرداخت واقعی هنوز فعال نیست.</p>
+</div>
+
+<div class="card">
+<h3 id="walletTitle">کیف پول</h3>
+<p id="walletText">این نسخه فقط امتیاز مجازی دارد.</p>
 <p class="small">USDT: 0.00</p>
 </div>
 
-<div class="card">
-<h3 id="dataTitle"></h3>
-<p class="small" id="dataText"></p>
-<button class="secondary" onclick="resetGame()" id="resetBtn"></button>
-</div>
+</section>
 
-<p class="small" style="text-align:center" id="footer"></p>
-</div>
+<p class="small" style="text-align:center">
+Prototype — Virtual game points only. No real mining or USDT payouts.
+</p>
+</main>
 
 <script>
-const STORAGE_KEY = "usdt_mining_empire_v04";
+const SUPABASE_URL="https://wfhrjkffqhtdgkddblvj.supabase.co";
+const SUPABASE_KEY="sb_publishable_xGXJtScTimkua-kFLYZpyw_o5EjldF-";
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const translations = {
+let lang=localStorage.getItem("empire_language")||"fa";
+let currentUser=null;
+let profile=null;
+let gameState=null;
+let miners=[];
+let refreshTimer=null;
+
+const words={
 fa:{
 subtitle:"امپراتوری استخراج دیجیتال",
+authTitle:"ورود یا ثبت‌نام",
+signupBtn:"ثبت‌نام",loginBtn:"ورود",
 welcome:"خوش آمدی، ماینر!",
-description:"دستگاه‌های مجازی بخر و امپراتوری خود را بساز.",
-balanceTitle:"موجودی بازی",
-level:"سطح",
-minersTitle:"دستگاه‌های فعال",
-outputTitle:"تولید ساعتی",
-collectedTitle:"مجموع جمع‌آوری",
-pendingTitle:"درآمد آماده جمع‌آوری",
-miningTitle:"استخراج و جمع‌آوری",
-collectBtn:"جمع‌آوری درآمد",
-dailyBtn:"پاداش روزانه",
-rigTitle:"دستگاه‌های استخراج",
-vipTitle:"اشتراک VIP",
-vipText:"امکانات ویژه برای اعضای VIP",
-vipNote:"اشتراک و پرداخت واقعی هنوز فعال نیست.",
+logoutBtn:"خروج",
+balanceTitle:"موجودی بازی",minersTitle:"دستگاه‌های فعال",
+outputTitle:"تولید ساعتی",collectedTitle:"مجموع جمع‌آوری",
+pendingTitle:"در انتظار جمع‌آوری",miningTitle:"استخراج",
+collectBtn:"جمع‌آوری درآمد",dailyBtn:"پاداش روزانه",
+rigTitle:"دستگاه‌های استخراج",refTitle:"دعوت دوستان",
+refInfo:"لینک اختصاصی دعوت تو:",
+copyBtn:"کپی لینک",vipTitle:"اشتراک VIP",
+vipText:"اشتراک ماهانه ۱۰ دلار",
+vipInfo:"پرداخت واقعی هنوز فعال نیست.",
 walletTitle:"کیف پول",
-walletText:"این نسخه فقط امتیاز مجازی بازی دارد.",
-dataTitle:"مدیریت اطلاعات بازی",
-dataText:"اطلاعات بازی به‌صورت خودکار در همین مرورگر ذخیره می‌شود.",
-resetBtn:"شروع مجدد بازی",
-buy:"خرید",
-owned:"خریداری شده",
-need:"امتیاز کافی نداری!",
-collected:"درآمد تولیدشده جمع‌آوری شد.",
-dailyDone:"پاداش امروز قبلاً دریافت شده است.",
-dailySuccess:"۱۰ امتیاز پاداش روزانه دریافت کردی!",
-wait:"هنوز امتیازی برای جمع‌آوری وجود ندارد.",
-perHour:"امتیاز در ساعت",
-coins:"امتیاز",
-confirmReset:"آیا مطمئنی؟ تمام پیشرفت بازی پاک می‌شود؟",
-saved:"● اطلاعات ذخیره شده",
-saveError:"خطا در ذخیره‌سازی",
-resetDone:"بازی از نو شروع شد.",
+walletText:"این نسخه فقط امتیاز مجازی دارد.",
+buy:"خرید",owned:"تعداد",perHour:"امتیاز در ساعت",
+need:"امتیاز کافی نداری",
+collected:"درآمد جمع‌آوری شد",
+daily:"پاداش روزانه دریافت شد",
+already:"پاداش امروز قبلاً دریافت شده",
+logged:"ورود موفق",
+registered:"ثبت‌نام انجام شد؛ ایمیل خود را بررسی کن.",
+copied:"لینک کپی شد",
 rigs:[
-["شروع‌کننده","دستگاه پایه",50,0.2],
-["حرفه‌ای","دستگاه پیشرفته",180,0.8],
-["صنعتی","دستگاه صنعتی",600,3],
-["امپراتوری","دستگاه قدرتمند",2000,12]
-],
-footer:"نسخه نمایشی — بدون استخراج واقعی یا پرداخت USDT"
+["شروع‌کننده","starter",50,0.2],
+["حرفه‌ای","pro",180,0.8],
+["صنعتی","industrial",600,3],
+["امپراتوری","empire",2000,12]
+]
 },
 en:{
 subtitle:"Build Your Digital Empire",
+authTitle:"Login or Sign Up",
+signupBtn:"Sign Up",loginBtn:"Login",
 welcome:"Welcome, Miner!",
-description:"Buy virtual rigs and build your digital empire.",
-balanceTitle:"Game Balance",
-level:"Level",
-minersTitle:"Active Miners",
-outputTitle:"Hourly Output",
-collectedTitle:"Total Collected",
-pendingTitle:"Available Production",
-miningTitle:"Mining & Collection",
-collectBtn:"Collect Production",
-dailyBtn:"Daily Bonus",
-rigTitle:"Mining Rigs",
-vipTitle:"VIP Membership",
-vipText:"Exclusive features for VIP members",
-vipNote:"Real subscription and payments are not active.",
+logoutBtn:"Logout",
+balanceTitle:"Game Balance",minersTitle:"Active Miners",
+outputTitle:"Hourly Output",collectedTitle:"Total Collected",
+pendingTitle:"Pending Production",miningTitle:"Mining",
+collectBtn:"Collect Production",dailyBtn:"Daily Bonus",
+rigTitle:"Mining Rigs",refTitle:"Invite Friends",
+refInfo:"Your personal referral link:",
+copyBtn:"Copy Link",vipTitle:"VIP Membership",
+vipText:"$10 monthly membership",
+vipInfo:"Real payments are not active.",
 walletTitle:"Wallet",
 walletText:"This version contains virtual game points only.",
-dataTitle:"Game Data Management",
-dataText:"Game progress is automatically saved in this browser.",
-resetBtn:"Reset Game",
-buy:"Buy",
-owned:"Owned",
-need:"Not enough coins!",
-collected:"Produced points collected.",
-dailyDone:"Today's bonus has already been claimed.",
-dailySuccess:"You received 10 daily bonus points!",
-wait:"No points available to collect yet.",
-perHour:"coins per hour",
-coins:"coins",
-confirmReset:"Are you sure? All game progress will be deleted?",
-saved:"● Data saved",
-saveError:"Save error",
-resetDone:"Game has been reset.",
+buy:"Buy",owned:"Owned",perHour:"coins per hour",
+need:"Not enough coins",
+collected:"Production collected",
+daily:"Daily bonus received",
+already:"Today's bonus already claimed",
+logged:"Login successful",
+registered:"Sign-up complete; check your email.",
+copied:"Link copied",
 rigs:[
-["Starter","Basic rig",50,0.2],
-["Pro","Advanced rig",180,0.8],
-["Industrial","Industrial rig",600,3],
-["Empire","Powerful rig",2000,12]
-],
-footer:"Prototype — No real mining or USDT payments"
+["Starter","starter",50,0.2],
+["Pro","pro",180,0.8],
+["Industrial","industrial",600,3],
+["Empire","empire",2000,12]
+]
 }
 };
 
-const defaults = {
-balance:110,
-collected:0,
-miners:[0,0,0,0],
-lastCollect:Date.now(),
-lastDaily:"",
-lang:"fa"
-};
+function t(){return words[lang]}
 
-let state = loadGame();
-let lang = state.lang;
+function say(s){
+document.getElementById("message").textContent=s;
+}
 
-function loadGame(){
-try{
-const raw=localStorage.getItem(STORAGE_KEY);
-if(!raw)return {...defaults,miners:[0,0,0,0]};
+function setLang(v){
+lang=v;
+localStorage.setItem("empire_language",v);
+document.documentElement.lang=v;
+document.documentElement.dir=v==="fa"?"rtl":"ltr";
+applyLanguage();
+if(currentUser)renderGame();
+}
 
-const saved=JSON.parse(raw);
-return {
-balance:Number.isFinite(saved.balance)?Math.max(0,saved.balance):110,
-collected:Number.isFinite(saved.collected)?Math.max(0,saved.collected):0,
-miners:Array.isArray(saved.miners)&&saved.miners.length===4
-? saved.miners.map(n=>Number.isFinite(n)?Math.max(0,Math.floor(n)):0)
-:[0,0,0,0],
-lastCollect:Number.isFinite(saved.lastCollect)?saved.lastCollect:Date.now(),
-lastDaily:typeof saved.lastDaily==="string"?saved.lastDaily:"",
-lang:saved.lang==="en"?"en":"fa"
-};
-}catch(error){
-return {...defaults,miners:[0,0,0,0]};
+function applyLanguage(){
+const x=t();
+Object.keys(x).forEach(k=>{
+const el=document.getElementById(k);
+if(el && typeof x[k]==="string")el.textContent=x[k];
+});
+}
+
+async function signup(){
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+const username=document.getElementById("username").value.trim();
+
+if(!email||password.length<6||!username){
+say("نام کاربری، ایمیل و رمز حداقل ۶ حرفی لازم است.");
+return;
+}
+
+const referral=new URLSearchParams(location.search).get("ref");
+
+const {data,error}=await db.auth.signUp({
+email,password,
+options:{data:{username,referral_code:referral}}
+});
+
+if(error){say(error.message);return;}
+
+say(t().registered);
+if(data.session){
+await loadUser(data.user);
 }
 }
 
-function saveGame(){
-try{
-state.lang=lang;
-localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
-document.getElementById("saveStatus").textContent=translations[lang].saved;
-}catch(error){
-document.getElementById("saveStatus").textContent=translations[lang].saveError;
+async function login(){
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+
+const {data,error}=await db.auth.signInWithPassword({email,password});
+
+if(error){say(error.message);return;}
+await loadUser(data.user);
+say(t().logged);
 }
+
+async function logout(){
+await db.auth.signOut();
+currentUser=null;
+profile=null;
+gameState=null;
+document.getElementById("game").classList.add("hidden");
+document.getElementById("auth").classList.remove("hidden");
+}
+
+async function loadUser(user){
+currentUser=user;
+
+const p=await db.from("profiles")
+.select("*").eq("id",user.id).single();
+
+if(p.error){say(p.error.message);return;}
+profile=p.data;
+
+const g=await db.from("game_state")
+.select("*").eq("user_id",user.id).single();
+
+if(g.error){say(g.error.message);return;}
+gameState=g.data;
+
+const m=await db.from("miners")
+.select("*").eq("user_id",user.id);
+
+if(m.error){say(m.error.message);return;}
+miners=m.data||[];
+
+document.getElementById("auth").classList.add("hidden");
+document.getElementById("game").classList.remove("hidden");
+
+document.getElementById("userInfo").textContent=profile.username;
+document.getElementById("refLink").value=
+location.origin+location.pathname+"?ref="+profile.referral_code;
+
+applyLanguage();
+renderGame();
+await loadAdmin();
+
+if(refreshTimer)clearInterval(refreshTimer);
+refreshTimer=setInterval(refreshGame,15000);
+}
+
+function rate(key){
+return {starter:0.2,pro:0.8,industrial:3,empire:12}[key]||0;
 }
 
 function totalOutput(){
-const rates=[0.2,0.8,3,12];
-return state.miners.reduce((sum,n,i)=>sum+n*rates[i],0);
+return miners.reduce((sum,m)=>sum+m.quantity*rate(m.rig_key),0);
 }
 
-function produced(){
-const elapsed=Math.max(0,Date.now()-state.lastCollect);
+function pending(){
+const elapsed=Math.max(0,Date.now()-new Date(gameState.last_collect).getTime());
 return totalOutput()*elapsed/3600000;
 }
 
-function today(){
-const d=new Date();
-return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
-}
-
-function render(){
-const t=translations[lang];
-document.documentElement.lang=lang;
-document.documentElement.dir=lang==="fa"?"rtl":"ltr";
-
-[
-"subtitle","welcome","description","balanceTitle",
-"minersTitle","outputTitle","collectedTitle","pendingTitle",
-"miningTitle","collectBtn","dailyBtn","rigTitle",
-"vipTitle","vipText","vipNote","walletTitle","walletText",
-"dataTitle","dataText","resetBtn","footer"
-].forEach(id=>{
-document.getElementById(id).textContent=t[id];
-});
-
-document.getElementById("balance").textContent=state.balance.toFixed(2)+" GAME COINS";
-document.getElementById("miners").textContent=state.miners.reduce((a,b)=>a+b,0);
+function renderGame(){
+const x=t();
+document.getElementById("balance").textContent=
+Number(gameState.balance).toFixed(2)+" GAME COINS";
+document.getElementById("miners").textContent=
+miners.reduce((a,m)=>a+m.quantity,0);
 document.getElementById("output").textContent=totalOutput().toFixed(2);
-document.getElementById("collected").textContent=state.collected.toFixed(2);
-document.getElementById("pending").textContent=produced().toFixed(2);
-document.getElementById("level").textContent=t.level+" "+(1+Math.floor(state.collected/500));
+document.getElementById("collected").textContent=
+Number(gameState.collected).toFixed(2);
+document.getElementById("pending").textContent=pending().toFixed(2);
 
 const area=document.getElementById("rigs");
 area.innerHTML="";
 
-const prices=[50,180,600,2000];
-
-t.rigs.forEach((rig,i)=>{
+x.rigs.forEach(r=>{
+const count=miners.find(m=>m.rig_key===r[1])?.quantity||0;
 const div=document.createElement("div");
 div.className="rig";
 
 const info=document.createElement("div");
-const title=document.createElement("strong");
-title.textContent=rig[0];
-
-const detail=document.createElement("div");
-detail.className="small";
-detail.textContent=rig[1]+" · "+rig[3]+" "+t.perHour;
-
-const count=document.createElement("div");
-count.className="small";
-count.textContent=t.owned+": "+state.miners[i];
-
-info.appendChild(title);
-info.appendChild(detail);
-info.appendChild(count);
+info.textContent=r[0]+" | "+r[3]+" "+x.perHour+" | "+x.owned+": "+count;
 
 const btn=document.createElement("button");
-btn.textContent=t.buy+" · "+prices[i]+" "+t.coins;
-btn.onclick=()=>buy(i);
+btn.textContent=x.buy+" "+r[2]+" coins";
+btn.onclick=()=>buy(r[1]);
 
 div.appendChild(info);
 div.appendChild(btn);
@@ -309,75 +348,95 @@ area.appendChild(div);
 });
 }
 
-function buy(i){
-const prices=[50,180,600,2000];
-if(state.balance<prices[i]){
-say(translations[lang].need);
+async function buy(key){
+const {error}=await db.rpc("buy_rig",{p_rig_key:key});
+if(error){say(error.message);return;}
+await refreshGame();
+}
+
+async function collect(){
+const {data,error}=await db.rpc("collect_production");
+if(error){say(error.message);return;}
+await refreshGame();
+say(t().collected);
+}
+
+async function daily(){
+const {data,error}=await db.rpc("claim_daily_bonus");
+if(error){
+say(error.message.includes("already")?t().already:error.message);
 return;
 }
-state.balance-=prices[i];
-state.miners[i]++;
-saveGame();
-render();
+await refreshGame();
+say(t().daily);
 }
 
-function collect(){
-const amount=produced();
-if(amount<=0){
-say(translations[lang].wait);
+async function refreshGame(){
+if(!currentUser)return;
+
+const g=await db.from("game_state")
+.select("*").eq("user_id",currentUser.id).single();
+
+const m=await db.from("miners")
+.select("*").eq("user_id",currentUser.id);
+
+if(g.error||m.error)return;
+
+gameState=g.data;
+miners=m.data||[];
+renderGame();
+}
+
+async function copyReferral(){
+const box=document.getElementById("refLink");
+try{
+await navigator.clipboard.writeText(box.value);
+say(t().copied);
+}catch(e){
+box.select();
+document.execCommand("copy");
+say(t().copied);
+}
+}
+
+async function loadAdmin(){
+if(!profile?.is_admin)return;
+
+document.getElementById("admin").classList.remove("hidden");
+
+const result=await db.from("profiles")
+.select("id,username,referral_code,created_at")
+.order("created_at",{ascending:false})
+.limit(100);
+
+const area=document.getElementById("users");
+area.innerHTML="";
+
+if(result.error){
+area.textContent=result.error.message;
 return;
 }
-state.balance+=amount;
-state.collected+=amount;
-state.lastCollect=Date.now();
-saveGame();
-render();
-say(translations[lang].collected);
+
+result.data.forEach(u=>{
+const row=document.createElement("p");
+row.className="small";
+row.textContent=u.username+" | "+u.id+" | "+u.referral_code;
+area.appendChild(row);
+});
 }
 
-function daily(){
-const key=today();
-if(state.lastDaily===key){
-say(translations[lang].dailyDone);
-return;
+applyLanguage();
+
+db.auth.getSession().then(async({data})=>{
+if(data.session)await loadUser(data.session.user);
+});
+
+db.auth.onAuthStateChange((event,session)=>{
+if(event==="SIGNED_OUT"){
+document.getElementById("game").classList.add("hidden");
+document.getElementById("auth").classList.remove("hidden");
 }
-state.balance+=10;
-state.lastDaily=key;
-saveGame();
-render();
-say(translations[lang].dailySuccess);
-}
-
-function setLang(value){
-lang=value;
-saveGame();
-render();
-}
-
-function say(message){
-document.getElementById("message").textContent=message;
-}
-
-function resetGame(){
-if(!confirm(translations[lang].confirmReset))return;
-state={...defaults,miners:[0,0,0,0],lastCollect:Date.now(),lang:lang};
-saveGame();
-render();
-say(translations[lang].resetDone);
-}
-
-render();
-saveGame();
-
-setInterval(()=>{
-document.getElementById("pending").textContent=produced().toFixed(2);
-},1000);
-
-setInterval(()=>{
-saveGame();
-},10000);
-
-window.addEventListener("pagehide",saveGame);
+});
 </script>
 </body>
 </html>
