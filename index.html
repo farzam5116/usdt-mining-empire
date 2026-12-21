@@ -8,21 +8,25 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:16px;background:#061326;color:white;font-family:Tahoma,Arial}
+body{margin:0;padding:16px;background:#061326;color:#fff;font-family:Tahoma,Arial}
 main{max-width:850px;margin:auto}
 header,.card{background:#102744;border:1px solid #24476c;border-radius:16px;padding:18px;margin-bottom:15px}
 header{text-align:center}
 h1{color:#ffad32}
+h2,h3{color:#f5a623}
 button{border:0;border-radius:9px;padding:12px 17px;margin:4px;background:#ff9f24;color:#071426;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
 input{display:block;width:100%;padding:13px;margin:10px 0;border-radius:8px;border:1px solid #456080;background:#081b32;color:white}
 .secondary{background:#24476c;color:white}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .stat{background:#081b32;padding:15px;border-radius:10px;text-align:center}
-.number{color:#ffad32;font-size:23px;margin-top:8px}
-.small{color:#a9c5e5;font-size:13px}
+.number{color:#ffad32;font-size:23px;margin-top:8px;overflow-wrap:anywhere}
+.small{color:#a9c5e5;font-size:13px;line-height:1.8}
 .rig{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid #24476c;padding:12px 0}
-#message{color:#ffbd55;min-height:20px}
-.hidden{display:none}
+#message{color:#ffbd55;min-height:25px;line-height:1.8}
+.hidden{display:none!important}
+button:active{transform:scale(.98)}
+@media(max-width:500px){.stats{grid-template-columns:1fr 1fr}.number{font-size:19px}}
 </style>
 </head>
 <body>
@@ -40,15 +44,15 @@ input{display:block;width:100%;padding:13px;margin:10px 0;border-radius:8px;bord
 <input id="username" placeholder="نام کاربری">
 <input id="email" type="email" placeholder="ایمیل">
 <input id="password" type="password" placeholder="رمز عبور">
-<button onclick="signup()" id="signupBtn">ثبت‌نام</button>
-<button class="secondary" onclick="login()" id="loginBtn">ورود</button>
-<p class="small" id="authInfo">برای ثبت‌نام از ایمیل معتبر استفاده کن.</p>
+<button id="signupBtn" onclick="signup()">ثبت‌نام</button>
+<button class="secondary" id="loginBtn" onclick="login()">ورود</button>
+<p class="small" id="authInfo">برای ثبت‌نام ایمیل معتبر و رمز حداقل ۶ حرفی وارد کن.</p>
 </section>
 
 <section id="game" class="hidden">
 
 <div class="card">
-<h2 id="welcome">خوش آمدی</h2>
+<h2 id="welcome">خوش آمدی، ماینر!</h2>
 <p id="userInfo" class="small"></p>
 <button class="secondary" onclick="logout()" id="logoutBtn">خروج</button>
 </div>
@@ -58,7 +62,7 @@ input{display:block;width:100%;padding:13px;margin:10px 0;border-radius:8px;bord
 <div class="number" id="balance">0</div>
 <div class="stats">
 <div class="stat">
-<span id="minersTitle">دستگاه‌ها</span>
+<span id="minersTitle">دستگاه‌های فعال</span>
 <div class="number" id="miners">0</div>
 </div>
 <div class="stat">
@@ -78,13 +82,13 @@ input{display:block;width:100%;padding:13px;margin:10px 0;border-radius:8px;bord
 
 <div class="card">
 <h2 id="miningTitle">استخراج</h2>
-<button onclick="collect()" id="collectBtn">جمع‌آوری</button>
+<button onclick="collect()" id="collectBtn">جمع‌آوری تولید</button>
 <button onclick="daily()" id="dailyBtn">پاداش روزانه</button>
 <p id="message"></p>
 </div>
 
 <div class="card">
-<h2 id="rigTitle">دستگاه‌ها</h2>
+<h2 id="rigTitle">دستگاه‌های استخراج</h2>
 <div id="rigs"></div>
 </div>
 
@@ -97,7 +101,6 @@ input{display:block;width:100%;padding:13px;margin:10px 0;border-radius:8px;bord
 
 <div class="card hidden" id="admin">
 <h2>ADMIN PANEL</h2>
-<p>فهرست کاربران</p>
 <div id="users"></div>
 </div>
 
@@ -116,20 +119,22 @@ input{display:block;width:100%;padding:13px;margin:10px 0;border-radius:8px;bord
 </section>
 
 <p class="small" style="text-align:center">
-Prototype — Virtual game points only. No real mining or USDT payouts.
+Virtual game points only. No real mining or USDT payouts.
 </p>
 </main>
 
 <script>
 const SUPABASE_URL="https://wfhrjkffqhtdgkddblvj.supabase.co";
 const SUPABASE_KEY="sb_publishable_xGXJtScTimkua-kFLYZpyw_o5EjldF-";
-const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let lang=localStorage.getItem("empire_language")||"fa";
 let currentUser=null;
 let profile=null;
 let gameState=null;
 let miners=[];
+let busy=false;
 let refreshTimer=null;
 
 const words={
@@ -139,24 +144,31 @@ authTitle:"ورود یا ثبت‌نام",
 signupBtn:"ثبت‌نام",loginBtn:"ورود",
 welcome:"خوش آمدی، ماینر!",
 logoutBtn:"خروج",
-balanceTitle:"موجودی بازی",minersTitle:"دستگاه‌های فعال",
-outputTitle:"تولید ساعتی",collectedTitle:"مجموع جمع‌آوری",
-pendingTitle:"در انتظار جمع‌آوری",miningTitle:"استخراج",
-collectBtn:"جمع‌آوری درآمد",dailyBtn:"پاداش روزانه",
-rigTitle:"دستگاه‌های استخراج",refTitle:"دعوت دوستان",
+balanceTitle:"موجودی بازی",
+minersTitle:"دستگاه‌های فعال",
+outputTitle:"تولید ساعتی",
+collectedTitle:"مجموع جمع‌آوری",
+pendingTitle:"در انتظار جمع‌آوری",
+miningTitle:"استخراج",
+collectBtn:"جمع‌آوری تولید",
+dailyBtn:"پاداش روزانه",
+rigTitle:"دستگاه‌های استخراج",
+refTitle:"دعوت دوستان",
 refInfo:"لینک اختصاصی دعوت تو:",
-copyBtn:"کپی لینک",vipTitle:"اشتراک VIP",
+copyBtn:"کپی لینک",
+vipTitle:"اشتراک VIP",
 vipText:"اشتراک ماهانه ۱۰ دلار",
 vipInfo:"پرداخت واقعی هنوز فعال نیست.",
 walletTitle:"کیف پول",
 walletText:"این نسخه فقط امتیاز مجازی دارد.",
-buy:"خرید",owned:"تعداد",perHour:"امتیاز در ساعت",
+buy:"خرید",owned:"تعداد",
+perHour:"امتیاز در ساعت",
 need:"امتیاز کافی نداری",
-collected:"درآمد جمع‌آوری شد",
-daily:"پاداش روزانه دریافت شد",
-already:"پاداش امروز قبلاً دریافت شده",
+collected:"تولید با موفقیت جمع‌آوری شد.",
+daily:"پاداش روزانه دریافت شد.",
+already:"پاداش امروز قبلاً دریافت شده.",
 logged:"ورود موفق",
-registered:"ثبت‌نام انجام شد؛ ایمیل خود را بررسی کن.",
+registered:"ثبت‌نام انجام شد.",
 copied:"لینک کپی شد",
 rigs:[
 ["شروع‌کننده","starter",50,0.2],
@@ -171,24 +183,31 @@ authTitle:"Login or Sign Up",
 signupBtn:"Sign Up",loginBtn:"Login",
 welcome:"Welcome, Miner!",
 logoutBtn:"Logout",
-balanceTitle:"Game Balance",minersTitle:"Active Miners",
-outputTitle:"Hourly Output",collectedTitle:"Total Collected",
-pendingTitle:"Pending Production",miningTitle:"Mining",
-collectBtn:"Collect Production",dailyBtn:"Daily Bonus",
-rigTitle:"Mining Rigs",refTitle:"Invite Friends",
+balanceTitle:"Game Balance",
+minersTitle:"Active Miners",
+outputTitle:"Hourly Output",
+collectedTitle:"Total Collected",
+pendingTitle:"Pending Production",
+miningTitle:"Mining",
+collectBtn:"Collect Production",
+dailyBtn:"Daily Bonus",
+rigTitle:"Mining Rigs",
+refTitle:"Invite Friends",
 refInfo:"Your personal referral link:",
-copyBtn:"Copy Link",vipTitle:"VIP Membership",
+copyBtn:"Copy Link",
+vipTitle:"VIP Membership",
 vipText:"$10 monthly membership",
 vipInfo:"Real payments are not active.",
 walletTitle:"Wallet",
-walletText:"This version contains virtual game points only.",
-buy:"Buy",owned:"Owned",perHour:"coins per hour",
+walletText:"Virtual game points only.",
+buy:"Buy",owned:"Owned",
+perHour:"coins per hour",
 need:"Not enough coins",
-collected:"Production collected",
-daily:"Daily bonus received",
-already:"Today's bonus already claimed",
+collected:"Production collected.",
+daily:"Daily bonus received.",
+already:"Today's bonus already claimed.",
 logged:"Login successful",
-registered:"Sign-up complete; check your email.",
+registered:"Registration completed.",
 copied:"Link copied",
 rigs:[
 ["Starter","starter",50,0.2],
@@ -201,17 +220,24 @@ rigs:[
 
 function t(){return words[lang]}
 
-function say(s){
-document.getElementById("message").textContent=s;
+function say(message){
+document.getElementById("message").textContent=message;
 }
 
-function setLang(v){
-lang=v;
-localStorage.setItem("empire_language",v);
-document.documentElement.lang=v;
-document.documentElement.dir=v==="fa"?"rtl":"ltr";
+function setBusy(value){
+busy=value;
+document.querySelectorAll("button").forEach(b=>{
+if(b.dataset.action==="buy")b.disabled=value;
+});
+}
+
+function setLang(value){
+lang=value;
+localStorage.setItem("empire_language",value);
+document.documentElement.lang=value;
+document.documentElement.dir=value==="fa"?"rtl":"ltr";
 applyLanguage();
-if(currentUser)renderGame();
+if(currentUser && gameState)renderGame();
 }
 
 function applyLanguage(){
@@ -223,15 +249,20 @@ if(el && typeof x[k]==="string")el.textContent=x[k];
 }
 
 async function signup(){
+if(busy)return;
 const email=document.getElementById("email").value.trim();
 const password=document.getElementById("password").value;
 const username=document.getElementById("username").value.trim();
 
-if(!email||password.length<6||!username){
+if(!email || !username || password.length<6){
 say("نام کاربری، ایمیل و رمز حداقل ۶ حرفی لازم است.");
 return;
 }
 
+setBusy(true);
+say("در حال ثبت‌نام...");
+
+try{
 const referral=new URLSearchParams(location.search).get("ref");
 
 const {data,error}=await db.auth.signUp({
@@ -239,32 +270,56 @@ email,password,
 options:{data:{username,referral_code:referral}}
 });
 
-if(error){say(error.message);return;}
+if(error)throw error;
 
-say(t().registered);
 if(data.session){
 await loadUser(data.user);
+say(t().registered);
+}else{
+say("ثبت‌نام انجام شد. اگر تأیید ایمیل فعال است، ایمیل خود را تأیید کن.");
+}
+}catch(e){
+say("خطای ثبت‌نام: "+e.message);
+}finally{
+setBusy(false);
 }
 }
 
 async function login(){
+if(busy)return;
 const email=document.getElementById("email").value.trim();
 const password=document.getElementById("password").value;
 
-const {data,error}=await db.auth.signInWithPassword({email,password});
+if(!email || !password){
+say("ایمیل و رمز عبور را وارد کن.");
+return;
+}
 
-if(error){say(error.message);return;}
+setBusy(true);
+say("در حال ورود...");
+
+try{
+const {data,error}=await db.auth.signInWithPassword({email,password});
+if(error)throw error;
 await loadUser(data.user);
 say(t().logged);
+}catch(e){
+say("خطای ورود: "+e.message);
+}finally{
+setBusy(false);
+}
 }
 
 async function logout(){
+if(refreshTimer)clearInterval(refreshTimer);
 await db.auth.signOut();
 currentUser=null;
 profile=null;
 gameState=null;
+miners=[];
 document.getElementById("game").classList.add("hidden");
 document.getElementById("auth").classList.remove("hidden");
+say("");
 }
 
 async function loadUser(user){
@@ -273,25 +328,15 @@ currentUser=user;
 const p=await db.from("profiles")
 .select("*").eq("id",user.id).single();
 
-if(p.error){say(p.error.message);return;}
+if(p.error)throw p.error;
 profile=p.data;
 
-const g=await db.from("game_state")
-.select("*").eq("user_id",user.id).single();
-
-if(g.error){say(g.error.message);return;}
-gameState=g.data;
-
-const m=await db.from("miners")
-.select("*").eq("user_id",user.id);
-
-if(m.error){say(m.error.message);return;}
-miners=m.data||[];
+await refreshGame();
 
 document.getElementById("auth").classList.add("hidden");
 document.getElementById("game").classList.remove("hidden");
+document.getElementById("userInfo").textContent=profile.username||user.email;
 
-document.getElementById("userInfo").textContent=profile.username;
 document.getElementById("refLink").value=
 location.origin+location.pathname+"?ref="+profile.referral_code;
 
@@ -300,35 +345,49 @@ renderGame();
 await loadAdmin();
 
 if(refreshTimer)clearInterval(refreshTimer);
-refreshTimer=setInterval(refreshGame,15000);
+refreshTimer=setInterval(()=>{
+refreshGame().catch(e=>say("خطای بروزرسانی: "+e.message));
+},15000);
 }
 
 function rate(key){
-return {starter:0.2,pro:0.8,industrial:3,empire:12}[key]||0;
+return {
+starter:0.2,
+pro:0.8,
+industrial:3,
+empire:12
+}[key]||0;
 }
 
 function totalOutput(){
-return miners.reduce((sum,m)=>sum+m.quantity*rate(m.rig_key),0);
+return miners.reduce((sum,m)=>{
+return sum+Number(m.quantity)*rate(m.rig_key);
+},0);
 }
 
 function pending(){
+if(!gameState || !gameState.last_collect)return 0;
 const elapsed=Math.max(0,Date.now()-new Date(gameState.last_collect).getTime());
 return totalOutput()*elapsed/3600000;
 }
 
 function renderGame(){
+if(!gameState)return;
 const x=t();
+
 document.getElementById("balance").textContent=
-Number(gameState.balance).toFixed(2)+" GAME COINS";
+Number(gameState.balance||0).toFixed(2)+" GAME COINS";
+
 document.getElementById("miners").textContent=
-miners.reduce((a,m)=>a+m.quantity,0);
+miners.reduce((a,m)=>a+Number(m.quantity||0),0);
+
 document.getElementById("output").textContent=totalOutput().toFixed(2);
 document.getElementById("collected").textContent=
-Number(gameState.collected).toFixed(2);
+Number(gameState.collected||0).toFixed(2);
 document.getElementById("pending").textContent=pending().toFixed(2);
 
 const area=document.getElementById("rigs");
-area.innerHTML="";
+area.replaceChildren();
 
 x.rigs.forEach(r=>{
 const count=miners.find(m=>m.rig_key===r[1])?.quantity||0;
@@ -340,35 +399,72 @@ info.textContent=r[0]+" | "+r[3]+" "+x.perHour+" | "+x.owned+": "+count;
 
 const btn=document.createElement("button");
 btn.textContent=x.buy+" "+r[2]+" coins";
-btn.onclick=()=>buy(r[1]);
+btn.dataset.action="buy";
+btn.disabled=busy;
+btn.addEventListener("click",()=>buy(r[1],btn));
 
-div.appendChild(info);
-div.appendChild(btn);
+div.append(info,btn);
 area.appendChild(div);
 });
 }
 
-async function buy(key){
-const {error}=await db.rpc("buy_rig",{p_rig_key:key});
-if(error){say(error.message);return;}
+async function buy(key,button){
+if(busy)return;
+if(!currentUser){
+say("ابتدا وارد حساب کاربری شو.");
+return;
+}
+
+setBusy(true);
+if(button)button.disabled=true;
+say("در حال خرید دستگاه...");
+
+try{
+const {data,error}=await db.rpc("buy_rig",{p_rig_key:key});
+if(error)throw error;
+
 await refreshGame();
+say("خرید دستگاه با موفقیت انجام شد.");
+}catch(e){
+say("خطای خرید دستگاه: "+e.message);
+}finally{
+setBusy(false);
+renderGame();
+}
 }
 
 async function collect(){
+if(busy || !currentUser)return;
+setBusy(true);
+say("در حال جمع‌آوری...");
+
+try{
 const {data,error}=await db.rpc("collect_production");
-if(error){say(error.message);return;}
+if(error)throw error;
 await refreshGame();
 say(t().collected);
+}catch(e){
+say("خطای جمع‌آوری: "+e.message);
+}finally{
+setBusy(false);
+}
 }
 
 async function daily(){
+if(busy || !currentUser)return;
+setBusy(true);
+say("در حال دریافت پاداش...");
+
+try{
 const {data,error}=await db.rpc("claim_daily_bonus");
-if(error){
-say(error.message.includes("already")?t().already:error.message);
-return;
-}
+if(error)throw error;
 await refreshGame();
 say(t().daily);
+}catch(e){
+say("خطای پاداش: "+e.message);
+}finally{
+setBusy(false);
+}
 }
 
 async function refreshGame(){
@@ -377,10 +473,12 @@ if(!currentUser)return;
 const g=await db.from("game_state")
 .select("*").eq("user_id",currentUser.id).single();
 
+if(g.error)throw g.error;
+
 const m=await db.from("miners")
 .select("*").eq("user_id",currentUser.id);
 
-if(g.error||m.error)return;
+if(m.error)throw m.error;
 
 gameState=g.data;
 miners=m.data||[];
@@ -403,14 +501,13 @@ async function loadAdmin(){
 if(!profile?.is_admin)return;
 
 document.getElementById("admin").classList.remove("hidden");
-
 const result=await db.from("profiles")
 .select("id,username,referral_code,created_at")
 .order("created_at",{ascending:false})
 .limit(100);
 
 const area=document.getElementById("users");
-area.innerHTML="";
+area.replaceChildren();
 
 if(result.error){
 area.textContent=result.error.message;
@@ -420,15 +517,22 @@ return;
 result.data.forEach(u=>{
 const row=document.createElement("p");
 row.className="small";
-row.textContent=u.username+" | "+u.id+" | "+u.referral_code;
+row.textContent=(u.username||"User")+" | "+u.id+" | "+u.referral_code;
 area.appendChild(row);
 });
 }
 
 applyLanguage();
 
-db.auth.getSession().then(async({data})=>{
-if(data.session)await loadUser(data.session.user);
+db.auth.getSession().then(async({data,error})=>{
+if(error){say(error.message);return;}
+if(data.session){
+try{
+await loadUser(data.session.user);
+}catch(e){
+say("خطای بارگذاری حساب: "+e.message);
+}
+}
 });
 
 db.auth.onAuthStateChange((event,session)=>{
